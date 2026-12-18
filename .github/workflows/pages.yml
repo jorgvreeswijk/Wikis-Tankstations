@@ -47,13 +47,10 @@ jobs:
           git commit -m "DKV-stationsdata bijgewerkt ($(python3 -c 'import json;print(json.load(open("data/meta.json"))["count"])') stations)"
           git push
 
-  deploy:
+  build:
     needs: data
     if: always() && (needs.data.result == 'success' || needs.data.result == 'skipped')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -62,5 +59,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
