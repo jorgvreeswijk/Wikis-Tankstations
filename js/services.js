@@ -38,7 +38,14 @@ export async function geocode(q, bias) {
     params.set('lat', bias[0].toFixed(4));
     params.set('lon', bias[1].toFixed(4));
   }
-  const data = await fetchJson(`${PHOTON}/api/?${params}`, {}, 10000);
+  let data;
+  try {
+    data = await fetchJson(`${PHOTON}/api/?${params}`, {}, 8000);
+  } catch {
+    // Photon hapert soms even; één keer opnieuw proberen.
+    await new Promise((r) => setTimeout(r, 700));
+    data = await fetchJson(`${PHOTON}/api/?${params}`, {}, 10000);
+  }
   const seen = new Set();
   const out = [];
   for (const f of data.features || []) {

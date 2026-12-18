@@ -427,8 +427,7 @@ function setupAutocomplete(which) {
 
   input.addEventListener('focus', () => {
     if (input.classList.contains('is-me')) input.select();
-    state.editing = true;
-    setSheet('full');
+    if (!state.editing || state.sheet !== 'full') openEditor(null);
     if (!input.value.trim() || input.classList.contains('is-me')) showDefaults();
   });
   input.addEventListener('input', () => {
@@ -470,7 +469,7 @@ function setupAutocomplete(which) {
     const active = document.activeElement;
     if (active && (active.id === 'in-from' || active.id === 'in-to')) return;
     // iOS laat de pagina soms verschoven staan als het toetsenbord sluit.
-    window.scrollTo(0, 0);
+    resetScroll();
     if (state.editing) {
       state.editing = false;
       setSheet(state.view === 'browse' ? 'peek' : 'half');
@@ -559,11 +558,29 @@ async function resolveTo() {
   return res[0];
 }
 
-$('#route-bar').addEventListener('click', () => {
+// Paneel direct (zonder animatie) naar boven zetten vóór de focus. Anders kijkt iOS
+// waar het veld staat terwijl het paneel nog schuift, en verschuift het de hele pagina.
+function openEditor(input) {
   state.editing = true;
+  panel.classList.add('dragging');
   setSheet('full');
-  $('#in-to').focus();
-});
+  void panel.offsetHeight;
+  panel.classList.remove('dragging');
+  if (input && document.activeElement !== input) input.focus({ preventScroll: true });
+  if (input) input.select();
+  resetScroll();
+}
+function resetScroll() {
+  for (const t of [0, 60, 350]) {
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }, t);
+  }
+}
+
+$('#route-bar').addEventListener('click', () => openEditor($('#in-to')));
 
 let routeSeq = 0;
 async function runRoute() {
