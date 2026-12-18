@@ -1,0 +1,66 @@
+name: Data bijwerken en publiceren
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Elke maandag om 03:23 UTC de DKV-stationsdata verversen.
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'DKV-data opnieuw ophalen'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  data:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: DKV-stations ophalen
+        run: python scripts/fetch_dkv.py data
+      - name: Wijzigingen vastleggen
+        run: |
+          if [ -z "$(git status --porcelain data/tiles)" ]; then
+            echo "Geen wijzigingen in de stations."
+            git checkout -- data/meta.json
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "DKV-stationsdata bijgewerkt ($(python3 -c 'import json;print(json.load(open("data/meta.json"))["count"])') stations)"
+          git push
+
+  deploy:
+    needs: data
+    if: always() && (needs.data.result == 'success' || needs.data.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

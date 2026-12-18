@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wikis Tankstations · DKV langs je route</title>
+  <meta name="description" content="Vind DKV-tankstations in heel Europa, langs je route of bij jou in de buurt, en navigeer erheen met Google Maps.">
+  <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tankstations">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Thema zo vroeg mogelijk zetten, om een flits te voorkomen.
+    (function () {
+      var t = localStorage.getItem('wt.theme');
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-fuel" viewBox="0 0 24 24"><line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  </svg>
+
+  <div id="map" role="application" aria-label="Kaart met DKV-tankstations"></div>
+
+  <div class="map-controls">
+    <button class="map-btn" id="btn-locate" title="Mijn locatie" aria-label="Mijn locatie"><svg class="icon"><use href="#i-locate"/></svg></button>
+    <button class="map-btn" id="btn-zoom-in" title="Inzoomen" aria-label="Inzoomen"><svg class="icon"><use href="#i-plus"/></svg></button>
+    <button class="map-btn" id="btn-zoom-out" title="Uitzoomen" aria-label="Uitzoomen"><svg class="icon"><use href="#i-minus"/></svg></button>
+    <button class="map-btn" id="btn-theme" title="Licht of donker" aria-label="Licht of donker"><svg class="icon"><use href="#i-moon"/></svg></button>
+  </div>
+  <div class="map-hint" id="map-hint" hidden>Zoom in om stations te zien</div>
+
+  <aside class="panel" id="panel" aria-label="Zoeken en resultaten">
+    <div class="sheet-handle" id="sheet-handle" aria-hidden="true"><span></span></div>
+    <div class="panel-head" id="panel-head">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-mark"><svg class="icon"><use href="#i-fuel"/></svg></div>
+          <div class="brand-text">
+            <div class="brand-name"><span class="pre">Wikis</span><span class="main">Tankstations</span></div>
+            <div class="brand-tag" id="brand-tag">DKV in heel Europa</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-route" aria-selected="true"><svg class="icon sm"><use href="#i-route"/></svg>Langs route</button>
+        <button class="tab" role="tab" id="tab-near" aria-selected="false"><svg class="icon sm"><use href="#i-locate"/></svg>In de buurt</button>
+      </div>
+
+      <form class="route-form" id="route-form" autocomplete="off">
+        <div class="fields">
+          <div class="field" id="field-from">
+            <span class="dot from"></span>
+            <input class="input" id="in-from" type="text" placeholder="Mijn locatie" aria-label="Vertrekpunt" enterkeyhint="next">
+            <button type="button" class="clear" data-clear="from" aria-label="Wissen"><svg class="icon sm"><use href="#i-x"/></svg></button>
+            <ul class="suggest" id="sug-from" role="listbox" hidden></ul>
+          </div>
+          <div class="field" id="field-to">
+            <span class="dot to"></span>
+            <input class="input" id="in-to" type="text" placeholder="Waar ga je heen?" aria-label="Bestemming" enterkeyhint="search">
+            <button type="button" class="clear" data-clear="to" aria-label="Wissen"><svg class="icon sm"><use href="#i-x"/></svg></button>
+            <ul class="suggest" id="sug-to" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon swap" id="btn-swap" title="Omdraaien" aria-label="Vertrek en bestemming omdraaien"><svg class="icon"><use href="#i-swap"/></svg></button>
+      </form>
+
+      <button class="route-bar" id="route-bar" type="button" aria-label="Route wijzigen">
+        <svg class="icon"><use href="#i-route"/></svg>
+        <span class="rb-text"><span id="rb-from"></span><span class="rb-arrow">→</span><b id="rb-to"></b></span>
+        <span class="rb-edit">Wijzig</span>
+      </button>
+
+      <div class="near-form" id="near-form" hidden>
+        <button class="btn btn-primary btn-block" id="btn-near"><svg class="icon"><use href="#i-locate"/></svg>Zoek bij mijn locatie</button>
+      </div>
+
+      <div class="options">
+        <div class="opt-row" id="row-corridor">
+          <span class="opt-label">Max. van de route</span>
+          <div class="seg" id="seg-corridor">
+            <button data-v="1">1 km</button><button data-v="2">2 km</button><button data-v="5">5 km</button><button data-v="10">10 km</button>
+          </div>
+        </div>
+        <div class="opt-row" id="row-radius" hidden>
+          <span class="opt-label">Straal</span>
+          <div class="seg" id="seg-radius">
+            <button data-v="5">5 km</button><button data-v="10">10 km</button><button data-v="25">25 km</button><button data-v="50">50 km</button>
+          </div>
+        </div>
+        <div class="chips" id="chips" aria-label="Filters"></div>
+      </div>
+    </div>
+
+    <div class="panel-body" id="panel-body">
+      <div class="summary" id="summary" hidden>
+        <div class="summary-main">
+          <div class="summary-title" id="summary-title"></div>
+          <div class="summary-sub" id="summary-sub"></div>
+        </div>
+        <a class="btn btn-outline btn-sm" id="btn-gmaps-route" title="Hele route openen in Google Maps" aria-label="Hele route openen in Google Maps" target="_blank" rel="noopener" hidden><svg class="icon sm"><use href="#i-nav"/></svg><span class="gm-label">Google Maps</span></a>
+      </div>
+      <div id="content"></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
