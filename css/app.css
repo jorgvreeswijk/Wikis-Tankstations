@@ -614,6 +614,11 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 767.98px) {
+  /* iOS Safari zoomt in op invoervelden onder 16px; daardoor paste de app niet meer
+     en sprong het beeld weg bij "Wijzig". */
+  .input { font-size: 16px; }
+  html, body { overflow: hidden; overscroll-behavior: none; }
+  .panel-body { padding-bottom: env(safe-area-inset-bottom); }
   .panel-head { padding: 4px 16px 10px; }
   .brand-row { margin-bottom: 10px; }
   .tabs { margin-bottom: 10px; }

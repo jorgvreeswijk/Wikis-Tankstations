@@ -1,7 +1,7 @@
 // Service worker: app werkt ook met slecht bereik onderweg.
 // App-bestanden en stationsdata: eerst uit de cache, op de achtergrond verversen.
 // Kaarttegels, routes en adressen: altijd live (niet gecachet).
-const VERSION = 'wt-v1';
+const VERSION = 'wt-v2';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'js/app.js', 'js/geo.js', 'js/data.js', 'js/services.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'manifest.webmanifest',

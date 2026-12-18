@@ -469,6 +469,8 @@ function setupAutocomplete(which) {
     if (!state[which] && prev && document.activeElement !== input) setPlace(which, prev);
     const active = document.activeElement;
     if (active && (active.id === 'in-from' || active.id === 'in-to')) return;
+    // iOS laat de pagina soms verschoven staan als het toetsenbord sluit.
+    window.scrollTo(0, 0);
     if (state.editing) {
       state.editing = false;
       setSheet(state.view === 'browse' ? 'peek' : 'half');
